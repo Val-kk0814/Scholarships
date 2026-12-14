@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Scholar Tracker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff8fb1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scholarships">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff3f7;--card:#fff;--ink:#4b3a57;--mute:#9a8aa6;--pink:#ff8fb1;--pink2:#ffd6e4;--lav:#c9b8ff;--lav2:#ece6ff;--mint:#9be7cf;--mint2:#dcf8ee;--peach:#ffd7a8;--line:#f3e3ec;--sh:0 6px 20px rgba(255,143,177,.18)}
+@media(prefers-color-scheme:dark){:root{--bg:#1e1826;--card:#2a2236;--ink:#f3e9fb;--mute:#a897b8;--pink2:#4a2c3d;--lav2:#352d4d;--mint2:#21443a;--line:#3a3048;--sh:0 6px 20px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;
+ background-image:radial-gradient(circle at 12% 8%,var(--pink2) 0,transparent 32%),radial-gradient(circle at 92% 22%,var(--lav2) 0,transparent 30%);background-attachment:fixed;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 90px) env(safe-area-inset-left)}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px}
+h1{font-family:Fredoka,sans-serif;font-size:clamp(1.5rem,4vw,2.1rem);font-weight:600}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.sub{color:var(--mute);font-size:.9rem;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+.pill{border:0;background:var(--card);padding:8px 14px;border-radius:99px;box-shadow:var(--sh);font-weight:700;cursor:pointer;font-size:.85rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:22px;padding:14px 16px;box-shadow:var(--sh)}
+.stat b{display:block;font-family:Fredoka,sans-serif;font-size:1.5rem;font-weight:600}
+.stat span{font-size:.8rem;color:var(--mute);font-weight:700}
+.stat.won{background:var(--mint2)}.stat.next{background:var(--pink2)}.stat.pend{background:var(--lav2)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px}
+.tab{border:0;background:var(--card);padding:8px 14px;border-radius:99px;font-weight:700;cursor:pointer;white-space:nowrap;font-size:.85rem;color:var(--mute)}
+.tab.on{background:var(--pink);color:#fff;box-shadow:var(--sh)}
+.search{flex:1;min-width:140px;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;outline:0}
+.search:focus,input:focus,select:focus,textarea:focus{border-color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--card);border-radius:26px;padding:16px;box-shadow:var(--sh);cursor:pointer;position:relative;border:2px solid transparent;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card h3{font-size:1.05rem;font-weight:800;padding-right:6px}
+.card .prov{color:var(--mute);font-size:.85rem;font-weight:600;margin-bottom:10px}
+.amt{font-family:Fredoka,sans-serif;font-size:1.6rem;color:var(--pink)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:inline-block;padding:4px 10px;border-radius:99px;font-size:.75rem;font-weight:800;background:var(--lav2)}
+.s-planning{background:var(--lav2)}.s-applied{background:var(--peach);color:#6b4a1f}.s-won{background:var(--mint);color:#1d5b47}.s-lost{background:var(--line);color:var(--mute)}
+.urgent{background:#ffb3c6;color:#7a1537}.soon{background:var(--peach);color:#6b4a1f}
+.dates{margin:10px 0;font-size:.82rem;color:var(--mute);font-weight:600;display:grid;gap:2px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts button{border:0;border-radius:99px;padding:7px 12px;font-weight:800;font-size:.8rem;cursor:pointer;background:var(--pink2)}
+.card.dead{filter:grayscale(1);opacity:.55;box-shadow:none;background:var(--line)}
+.card.dead h3{text-decoration:line-through}
+.card.won{border-color:var(--mint);background:linear-gradient(160deg,var(--card),var(--mint2))}
+.empty{grid-column:1/-1;text-align:center;padding:50px 10px;color:var(--mute);font-weight:700}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 18px);width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff;font-size:2rem;box-shadow:0 8px 24px rgba(255,143,177,.5);cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(60,30,70,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.ov.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:28px}}
+.sheet h2{font-family:Fredoka,sans-serif;margin-bottom:12px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f .full{grid-column:1/-1}
+label{font-size:.78rem;font-weight:800;color:var(--mute);display:block;margin-bottom:3px}
+input,select,textarea{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:9px 12px;outline:0}
+textarea{min-height:70px;resize:vertical}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;border:0;border-radius:99px;padding:12px;font-weight:800;cursor:pointer;background:var(--pink);color:#fff}
+.btn.ghost{background:var(--lav2);color:var(--ink)}.btn.del{flex:0;background:var(--line);color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:20}
+.toast.on{opacity:1}
+@media(max-width:480px){.f{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+ <header><div><h1>🎀 Scholar Tracker</h1><div class="sub" id="greet"></div></div><button class="pill" id="cloud">☁️ Sync</button></header>
+ <div class="stats" id="stats"></div>
+ <div class="bar"><div class="tabs" id="tabs"></div><input class="search" id="q" placeholder="🔍 Search scholarships"><select class="pill" id="sort"><option value="deadline">Sort: deadline</option><option value="amount">Sort: amount</option><option value="announce">Sort: winners date</option></select></div>
+ <div class="grid" id="grid"></div>
+</div>
+<button class="fab" id="add" aria-label="Add scholarship">+</button>
+
+<div class="ov" id="ov"><div class="sheet"><h2 id="ft">New scholarship</h2>
+<div class="f">
+ <div class="full"><label>Scholarship name</label><input id="name"></div>
+ <div class="full"><label>Provider / organization</label><input id="prov"></div>
+ <div><label>Award amount ($)</label><input id="amount" type="number" inputmode="decimal"></div>
+ <div><label>Status</label><select id="status"><option value="planning">🌱 Planning to apply</option><option value="applied">📬 Applied</option><option value="won">🏆 Won!</option><option value="lost">💔 Not selected</option></select></div>
+ <div><label>Application deadline</label><input id="deadline" type="date"></div>
+ <div><label>Winners announced</label><input id="announce" type="date"></div>
+ <div class="full"><label>Link</label><input id="link" type="url" placeholder="https://"></div>
+ <div class="full"><label>Notes (essay prompt, requirements, recommenders…)</label><textarea id="notes"></textarea></div>
+</div>
+<div class="btns"><button class="btn del" id="del">🗑</button><button class="btn ghost" id="cancel">Cancel</button><button class="btn" id="save">Save</button></div></div></div>
+
+<div class="ov" id="aov"><div class="sheet"><h2>☁️ Sync across devices</h2>
+<p class="sub" id="astate" style="margin-bottom:12px"></p>
+<div class="f"><div class="full"><label>Email</label><input id="em" type="email" autocomplete="email"></div><div class="full"><label>Password</label><input id="pw" type="password" autocomplete="current-password"></div></div>
+<div class="btns"><button class="btn ghost" id="aclose">Close</button><button class="btn ghost" id="up">Sign up</button><button class="btn" id="in">Sign in</button></div>
+<div class="btns"><button class="btn del" id="out" style="flex:1">Sign out</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// 👇 paste your Supabase values here (see SETUP.md)
+const SB_URL='', SB_KEY='';
+
+const $=id=>document.getElementById(id);
+const sb=(SB_URL&&SB_KEY&&window.supabase)?supabase.createClient(SB_URL,SB_KEY):null;
+let items=JSON.parse(localStorage.getItem('sch')||'[]'),user=null,filter='active',editing=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(Number(n)||0).toLocaleString();
+const uid=()=>crypto.randomUUID();
+const days=d=>d?Math.ceil((new Date(d+'T23:59:59')-Date.now())/864e5):null;
+const fmt=d=>d?new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'—';
+const missed=s=>s.status==='planning'&&days(s.deadline)!==null&&days(s.deadline)<0;
+const dead=s=>s.status==='lost'||missed(s);
+const active=s=>!dead(s)&&s.status!=='won';
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
+function local(){localStorage.setItem('sch',JSON.stringify(items))}
+
+// ---- cloud ----
+async function pull(){
+  if(!sb||!user)return;
+  const {data,error}=await sb.from('scholarships').select('id,data');
+  if(error){toast('Sync problem: '+error.message);return}
+  if(data.length){items=data.map(r=>({...r.data,id:r.id}));}
+  else if(items.length){await sb.from('scholarships').upsert(items.map(s=>({id:s.id,user_id:user.id,data:s})))}
+  local();render();
+}
+async function push(s){if(sb&&user){const {error}=await sb.from('scholarships').upsert({id:s.id,user_id:user.id,data:s,updated_at:new Date()});if(error)toast('Sync problem: '+error.message)}}
+async function initAuth(){
+  if(!sb){$('cloud').textContent='💾 Local only';return}
+  const {data}=await sb.auth.getSession();setUser(data.session?.user);
+  sb.auth.onAuthStateChange((_,s)=>setUser(s?.user));
+}
+let chan;
+function setUser(u){
+  user=u||null;$('cloud').textContent=user?'☁️ Synced':'☁️ Sign in';
+  $('astate').textContent=user?'Signed in as '+user.email:'Sign in to sync your list to all your devices.';
+  if(user){pull();if(!chan)chan=sb.channel('sch').on('postgres_changes',{event:'*',schema:'public',table:'scholarships'},pull).subscribe()}
+  else if(chan){sb.removeChannel(chan);chan=null}
+}
+async function auth(kind){
+  if(!sb)return toast('Add your Supabase URL + key first (SETUP.md)');
+  const c={email:$('em').value,password:$('pw').value};
+  const {error}=kind==='up'?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+  if(error)return toast(error.message);
+  toast(kind==='up'?'Account created! Sign in if needed ✨':'Welcome back 💕');$('aov').classList.remove('open');
+}
+
+// ---- render ----
+function render(){
+  const won=items.filter(s=>s.status==='won'),app=items.filter(s=>s.status==='applied');
+  const nxt=items.filter(s=>active(s)&&s.status==='planning'&&days(s.deadline)!==null).sort((a,b)=>a.deadline.localeCompare(b.deadline))[0];
+  $('greet').textContent=`${items.filter(active).length} active · ${items.length} total`;
+  $('stats').innerHTML=`<div class="stat won"><b>${money(won.reduce((t,s)=>t+(+s.amount||0),0))}</b><span>🏆 Won (${won.length})</span></div>
+  <div class="stat pend"><b>${money(app.reduce((t,s)=>t+(+s.amount||0),0))}</b><span>📬 Pending (${app.length})</span></div>
+  <div class="stat"><b>${money(items.filter(s=>s.status==='planning'&&!missed(s)).reduce((t,s)=>t+(+s.amount||0),0))}</b><span>🌱 Up for grabs</span></div>
+  <div class="stat next"><b>${nxt?days(nxt.deadline)+'d':'—'}</b><span>⏰ ${nxt?esc(nxt.name).slice(0,22):'No deadlines'}</span></div>`;
+  const tabs={active:'✨ Active',won:'🏆 Won',closed:'🪦 Closed',all:'All'};
+  $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>`<button class="tab ${filter===k?'on':''}" data-f="${k}">${v}</button>`).join('');
+  const q=$('q').value.toLowerCase(),sort=$('sort').value;
+  let list=items.filter(s=>(filter==='all'||(filter==='active'&&active(s))||(filter==='won'&&s.status==='won')||(filter==='closed'&&dead(s)))&&(s.name+s.prov+s.notes).toLowerCase().includes(q));
+  list.sort((a,b)=>sort==='amount'?(b.amount||0)-(a.amount||0):(dead(a)-dead(b))||(a[sort]||'9999').localeCompare(b[sort]||'9999'));
+  $('grid').innerHTML=list.map(s=>{
+    const d=days(s.deadline),dd=s.status==='planning'&&d!==null&&d>=0;
+    const tag=missed(s)?'<span class="chip s-lost">Missed deadline</span>':dd?`<span class="chip ${d<=3?'urgent':d<=10?'soon':''}">${d===0?'Due today!':d+' days left'}</span>`:'';
+    const st={planning:'🌱 Planning',applied:'📬 Applied',won:'🏆 Won!',lost:'💔 Not selected'}[s.status];
+    const acts=s.status==='planning'&&!missed(s)?`<button data-a="applied">📬 Mark applied</button>`:s.status==='applied'?`<button data-a="won">🏆 I won!</button><button data-a="lost">💔 Didn't get it</button>`:'';
+    return `<div class="card ${dead(s)?'dead':''} ${s.status==='won'?'won':''}" data-id="${s.id}">
+    <div class="row"><span class="chip s-${s.status}">${st}</span>${tag}</div>
+    <h3 style="margin-top:10px">${esc(s.name)}</h3><div class="prov">${esc(s.prov)||'&nbsp;'}</div>
+    <div class="amt">${money(s.amount)}</div>
+    <div class="dates"><span>📅 Due ${fmt(s.deadline)}</span><span>🔔 Winners ${fmt(s.announce)}</span></div>
+    ${s.link?`<a href="${esc(s.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--pink);font-weight:800;font-size:.82rem">Open link ↗</a>`:''}
+    <div class="acts">${acts}</div></div>`}).join('')||`<div class="empty">Nothing here yet 🌸<br>Tap + to add a scholarship</div>`;
+}
+
+// ---- form ----
+const F=['name','prov','amount','deadline','announce','status','link','notes'];
+function openForm(id){
+  editing=id;const s=items.find(x=>x.id===id)||{status:'planning'};
+  $('ft').textContent=id?'Edit scholarship':'New scholarship';
+  F.forEach(k=>$(k).value=s[k]??'');$('del').style.display=id?'':'none';$('ov').classList.add('open');
+}
+async function save(){
+  if(!$('name').value.trim())return toast('Give it a name first 💕');
+  const s=items.find(x=>x.id===editing)||{id:uid()};
+  const was=s.status;F.forEach(k=>s[k]=$(k).value);s.amount=+s.amount||0;
+  if(!editing)items.push(s);
+  local();render();$('ov').classList.remove('open');push(s);
+  if(s.status==='won'&&was!=='won')toast('Congratulations!!! 🎉🏆');
+}
+function setStatus(id,st){
+  const s=items.find(x=>x.id===id);s.status=st;local();render();push(s);
+  toast(st==='won'?'Congratulations!!! 🎉🏆':st==='lost'?'On to the next one 💪':'Marked applied 📬');
+}
+
+$('add').onclick=()=>openForm();
+$('cancel').onclick=()=>$('ov').classList.remove('open');
+$('save').onclick=save;
+$('del').onclick=async()=>{if(!confirm('Delete this scholarship?'))return;items=items.filter(x=>x.id!==editing);local();render();$('ov').classList.remove('open');if(sb&&user)await sb.from('scholarships').delete().eq('id',editing)};
+$('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.remove('open')};
+$('aov').onclick=e=>{if(e.target.id==='aov')$('aov').classList.remove('open')};
+$('cloud').onclick=()=>{if(!sb)return toast('Add Supabase keys to enable sync (SETUP.md)');$('aov').classList.add('open')};
+$('aclose').onclick=()=>$('aov').classList.remove('open');
+$('in').onclick=()=>auth('in');$('up').onclick=()=>auth('up');
+$('out').onclick=async()=>{if(sb)await sb.auth.signOut();toast('Signed out');$('aov').classList.remove('open')};
+$('tabs').onclick=e=>{if(e.target.dataset.f){filter=e.target.dataset.f;render()}};
+$('q').oninput=render;$('sort').onchange=render;
+$('grid').onclick=e=>{
+  const c=e.target.closest('.card');if(!c)return;
+  if(e.target.dataset.a)return setStatus(c.dataset.id,e.target.dataset.a);
+  openForm(c.dataset.id);
+};
+render();initAuth();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
